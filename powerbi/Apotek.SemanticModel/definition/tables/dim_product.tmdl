@@ -1,0 +1,76 @@
+table dim_product
+	lineageTag: a67a45d2-c593-e187-796e-53ff44e7de10
+
+	column DrugCode
+		dataType: string
+		isHidden
+		lineageTag: fee8e78a-b45d-cd38-697d-5d09253f4161
+		summarizeBy: none
+		sourceColumn: DrugCode
+
+		annotation SummarizationSetBy = User
+
+	column DrugName
+		dataType: string
+		lineageTag: 01f36572-a0ac-b2bd-a5ea-3c2fe9818315
+		summarizeBy: none
+		sourceColumn: DrugName
+
+		annotation SummarizationSetBy = User
+
+	column Category
+		dataType: string
+		lineageTag: 21bb659d-f0bb-8e18-df40-e39fed5dfef8
+		summarizeBy: none
+		sourceColumn: Category
+
+		annotation SummarizationSetBy = User
+
+	column DrugClass
+		dataType: string
+		lineageTag: 0313be9f-e3ff-8502-bc62-0aecb673de0d
+		summarizeBy: none
+		sourceColumn: DrugClass
+
+		annotation SummarizationSetBy = User
+
+	column Manufacturer
+		dataType: string
+		lineageTag: cb7896ea-5dac-c075-b2c9-e71c0c4468a9
+		summarizeBy: none
+		sourceColumn: Manufacturer
+
+		annotation SummarizationSetBy = User
+
+	column DrugType
+		dataType: string
+		lineageTag: a4c37a0f-ee7a-b467-d712-7f9156e44ea8
+		summarizeBy: none
+		sourceColumn: DrugType
+
+		annotation SummarizationSetBy = User
+
+	column BaseUnit
+		dataType: string
+		lineageTag: 51985952-c554-468b-9b5f-51e87d1a1426
+		summarizeBy: none
+		sourceColumn: BaseUnit
+
+		annotation SummarizationSetBy = User
+
+	partition dim_product = m
+		mode: import
+		source =
+				let
+				  Base = if Text.EndsWith(BasePath, "\") then BasePath else BasePath & "\",
+				  Source = Csv.Document(File.Contents(Base & "dim_product.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				  Hdr = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				  Typed = Table.TransformColumnTypes(Hdr, {{"DrugCode", type text}, {"DrugName", type text}, {"Category", type text}, {"DrugClass", type text}, {"Manufacturer", type text}, {"DrugType", type text}, {"BaseUnit", type text}}, "en-US"),
+				  Cat = Table.ReplaceValue(Typed, "-", "Tanpa Kategori", Replacer.ReplaceValue, {"Category"}),
+				  Cls = Table.ReplaceValue(Cat, "-", "Non-Golongan", Replacer.ReplaceValue, {"DrugClass"}),
+				  Mfr = Table.ReplaceValue(Cls, "-", "Tanpa Pabrik", Replacer.ReplaceValue, {"Manufacturer"})
+				in
+				  Mfr
+
+	annotation PBI_ResultType = Table
+

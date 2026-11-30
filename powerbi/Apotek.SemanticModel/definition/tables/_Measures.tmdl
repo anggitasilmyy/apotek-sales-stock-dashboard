@@ -1,0 +1,291 @@
+table _Measures
+	lineageTag: 41ea6a8a-2470-37c5-f1ac-eaae466ab0c4
+
+	measure Revenue = SUM ( fact_sales[TotalPrice] )
+		formatString: \R\p\ #,0
+		displayFolder: 1 Sales
+		lineageTag: 3e3dfd87-141c-7092-3921-7dd622a56a28
+
+	measure Invoices = DISTINCTCOUNT ( fact_sales[InvoiceNumber] )
+		formatString: #,0
+		displayFolder: 1 Sales
+		lineageTag: 87564a3c-3290-2b1f-2b99-67ad097600a9
+
+	measure 'Line Items' = COUNTROWS ( fact_sales )
+		formatString: #,0
+		displayFolder: 1 Sales
+		lineageTag: c5d70cab-a749-8d51-e286-31251f59b626
+
+	measure 'Units Sold' = SUM ( fact_sales[Quantity] )
+		formatString: #,0
+		displayFolder: 1 Sales
+		lineageTag: 9a594e65-d0b3-10d7-fd79-1805d272e6df
+
+	measure 'Avg Basket Value' = DIVIDE ( [Revenue], [Invoices] )
+		formatString: \R\p\ #,0
+		displayFolder: 1 Sales
+		lineageTag: f8a52d01-dafd-9bf5-abc1-d09802d426e8
+
+	measure 'Items per Invoice' = DIVIDE ( [Line Items], [Invoices] )
+		formatString: 0.00
+		displayFolder: 1 Sales
+		lineageTag: 695349d9-628e-0b06-d402-9546c841c4a9
+
+	measure 'Total Discount' = SUM ( fact_sales[DiscountAmount] )
+		formatString: \R\p\ #,0
+		displayFolder: 1 Sales
+		lineageTag: df9282ee-3ffa-f707-929b-f55ef01743f2
+
+	measure 'Discount %' = DIVIDE ( [Total Discount], [Revenue] + [Total Discount] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 1 Sales
+		lineageTag: 4070527c-5f2d-7c17-4447-707d165dcd35
+
+	measure 'Service Fees' = SUM ( fact_sales[ServiceFee] ) + SUM ( fact_sales[PackagingFee] )
+		formatString: \R\p\ #,0
+		displayFolder: 1 Sales
+		lineageTag: 6c069dd5-4c8b-690c-7b30-4bca8d14370b
+
+	measure 'Active Products Sold' = DISTINCTCOUNT ( fact_sales[DrugCode] )
+		formatString: #,0
+		displayFolder: 1 Sales
+		lineageTag: ef89eed2-3950-1026-82cc-fa5f88c788ea
+
+	measure 'Revenue PY' = CALCULATE ( [Revenue], SAMEPERIODLASTYEAR ( dim_date[Date] ) )
+		formatString: \R\p\ #,0
+		displayFolder: 2 Time Intelligence
+		lineageTag: 92ecfcd5-c98d-da6a-c582-cf0698dc5b8b
+
+	measure 'Revenue YoY %' =
+			IF (
+			    ISINSCOPE ( dim_date[Year] ),
+			    DIVIDE ( [Revenue] - [Revenue PY], [Revenue PY] ),
+			    VAR Y1 = MIN ( dim_date[Year] )
+			    VAR Y2 = MAX ( dim_date[Year] )
+			    VAR R1 = CALCULATE ( [Revenue], dim_date[Year] = Y1 )
+			    VAR R2 = CALCULATE ( [Revenue], dim_date[Year] = Y2 )
+			    RETURN
+			        IF ( Y2 > Y1 && R1 > 0 && R2 > 0, ( R2 / R1 ) ^ ( 1 / ( Y2 - Y1 ) ) - 1 )
+			)
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 2 Time Intelligence
+		lineageTag: 290b98a8-156e-4683-baaf-47653c568b1e
+
+	measure 'Revenue YoY % (Tahun Terakhir)' =
+			VAR Y = MAX ( dim_date[Year] )
+			VAR Cur = CALCULATE ( [Revenue], dim_date[Year] = Y )
+			VAR Prev = CALCULATE ( [Revenue], dim_date[Year] = Y - 1 )
+			RETURN DIVIDE ( Cur - Prev, Prev )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 2 Time Intelligence
+		lineageTag: 7941b846-a977-ded9-fe5e-041fbaa78a62
+
+	measure 'Revenue MoM %' =
+			VAR Prev = CALCULATE ( [Revenue], DATEADD ( dim_date[Date], -1, MONTH ) )
+			RETURN DIVIDE ( [Revenue] - Prev, Prev )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 2 Time Intelligence
+		lineageTag: e429756c-d529-211c-8a46-0c92d813d5e7
+
+	measure 'Revenue YTD' = TOTALYTD ( [Revenue], dim_date[Date] )
+		formatString: \R\p\ #,0
+		displayFolder: 2 Time Intelligence
+		lineageTag: ee632c4b-747c-b9b5-1514-18192f165195
+
+	measure 'Revenue 3M Moving Avg' =
+			
+			VAR LastDay = MAX ( dim_date[Date] )
+			VAR WinStart = EOMONTH ( LastDay, -3 ) + 1
+			VAR FirstDay = CALCULATE ( MIN ( dim_date[Date] ), ALL ( dim_date ) )
+			RETURN
+			    IF (
+			        WinStart < FirstDay,
+			        BLANK (),
+			        DIVIDE ( CALCULATE ( [Revenue], DATESINPERIOD ( dim_date[Date], LastDay, -3, MONTH ) ), 3 )
+			    )
+		formatString: \R\p\ #,0
+		displayFolder: 2 Time Intelligence
+		lineageTag: 7272e8e6-8962-4b3f-f323-ead86c5f5e5c
+
+	measure 'Revenue % of Total' = DIVIDE ( [Revenue], CALCULATE ( [Revenue], ALL ( dim_product ) ) )
+		formatString: 0.00%
+		displayFolder: 3 Kontribusi
+		lineageTag: ffef15dd-85f0-3dfe-9b52-5c2ead6c8531
+
+	measure 'Product Rank' = RANKX ( ALLSELECTED ( dim_product[DrugName] ), [Revenue],, DESC, Dense )
+		formatString: 0
+		displayFolder: 3 Kontribusi
+		lineageTag: 7d756ff9-2078-b611-df2e-ddb23fcee2b5
+
+	measure 'Cumulative % (Pareto)' =
+			VAR Cur = [Revenue]
+			VAR T = ADDCOLUMNS ( ALLSELECTED ( dim_product[DrugName] ), "@r", [Revenue] )
+			VAR Run = SUMX ( FILTER ( T, [@r] >= Cur ), [@r] )
+			RETURN DIVIDE ( Run, SUMX ( T, [@r] ) )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 3 Kontribusi
+		lineageTag: a2784c41-7a8e-950a-e44b-a75cc03b6a10
+
+	measure 'Products for 80% Revenue' =
+			VAR T = FILTER ( ADDCOLUMNS ( ALLSELECTED ( dim_product[DrugName] ), "@r", [Revenue] ), [@r] > 0 )
+			VAR Tot = SUMX ( T, [@r] )
+			RETURN
+			    COUNTROWS (
+			        FILTER (
+			            T,
+			            VAR Cur = [@r]
+			            RETURN DIVIDE ( SUMX ( FILTER ( T, [@r] > Cur ), [@r] ), Tot ) < 0.8
+			        )
+			    )
+		formatString: #,0
+		displayFolder: 3 Kontribusi
+		lineageTag: 1482975d-c849-e08e-af70-a023c26714be
+
+	measure 'Revenue Pabrik Dikenal' = CALCULATE ( [Revenue], KEEPFILTERS ( dim_product[Manufacturer] <> "Tanpa Pabrik" ) )
+		formatString: \R\p\ #,0
+		displayFolder: 3 Kontribusi
+		lineageTag: 0b5e19c1-aa5b-9256-5b06-5b43f6534062
+
+	measure 'Stock In' = SUM ( fact_stock[StockIn] )
+		formatString: #,0
+		displayFolder: 4 Stock
+		lineageTag: b18fa0cd-5989-1888-1c6e-adfb1e188477
+
+	measure 'Stock Out' = SUM ( fact_stock[StockOut] )
+		formatString: #,0
+		displayFolder: 4 Stock
+		lineageTag: 98be494b-79a3-329c-7943-97a79e21ee5f
+
+	measure 'Net Stock Movement' = [Stock In] - [Stock Out]
+		formatString: #,0
+		displayFolder: 4 Stock
+		lineageTag: a8cf34e7-5a1d-fb41-b57d-2414a500c8f1
+
+	measure 'Purchased Units' = CALCULATE ( [Stock In], fact_stock[TransactionGroup] = "Pembelian" )
+		formatString: #,0
+		displayFolder: 4 Stock
+		lineageTag: d145a56a-eee0-cf38-32da-2472b88123a9
+
+	measure 'Sold Units (Stock)' = CALCULATE ( [Stock Out], fact_stock[TransactionGroup] = "Penjualan" )
+		formatString: #,0
+		displayFolder: 4 Stock
+		lineageTag: d7b32826-c723-b237-d9fe-74e6ec4e9a71
+
+	measure 'Stock Opname Adjustment' = CALCULATE ( [Net Stock Movement], fact_stock[TransactionGroup] IN { "Stokopname", "Import Stokopname" } )
+		formatString: #,0
+		displayFolder: 4 Stock
+		lineageTag: c6cf6827-65da-7e33-5823-26c5ced138d6
+
+	measure 'Return Units' = CALCULATE ( [Stock Out] + [Stock In], fact_stock[TransactionGroup] = "Retur" )
+		formatString: #,0
+		displayFolder: 4 Stock
+		lineageTag: bd12c9de-02b8-66d8-442e-eed6d0c70428
+
+	measure Suppliers = CALCULATE ( DISTINCTCOUNT ( fact_stock[SupplierName] ), fact_stock[SupplierName] <> "" )
+		formatString: #,0
+		displayFolder: 4 Stock
+		lineageTag: 0bc81cc0-071f-36ac-7f23-4566a80f7f90
+
+	measure 'Purchase Docs' = CALCULATE ( DISTINCTCOUNT ( fact_stock[DocumentNumber] ), fact_stock[TransactionGroup] = "Pembelian" )
+		formatString: #,0
+		displayFolder: 4 Stock
+		lineageTag: d32d6395-9acd-ed04-e140-be6329aec719
+
+	measure 'Supplier Rank' = RANKX ( ALLSELECTED ( fact_stock[SupplierName] ), [Purchased Units],, DESC, Dense )
+		formatString: 0
+		displayFolder: 4 Stock
+		lineageTag: 71a2317b-b916-a7e2-699f-91cd2dfa6eb1
+
+	measure 'Latest Stock' =
+			IF (
+			    ISINSCOPE ( dim_product[DrugName] ),
+			    VAR LastRow = MAX ( fact_stock[RowId] )
+			    RETURN
+			        IF ( NOT ISBLANK ( LastRow ), CALCULATE ( MAX ( fact_stock[RemainingStock] ), fact_stock[RowId] = LastRow ) )
+			)
+		formatString: #,0
+		displayFolder: 4 Stock
+		lineageTag: 52787f2e-73cf-677f-1df0-a6afaca266e6
+
+	measure 'Avg Daily Units' = DIVIDE ( [Units Sold], DISTINCTCOUNT ( dim_date[Date] ) )
+		formatString: #,0.00
+		displayFolder: 4 Stock
+		lineageTag: ffcd4e6e-86b3-8736-e16c-2ee37dfe4a40
+
+	measure 'Days of Cover' = DIVIDE ( [Latest Stock], [Avg Daily Units] )
+		formatString: #,0.0
+		displayFolder: 4 Stock
+		lineageTag: 89615ff2-168c-c767-7085-0c9d20e6c53c
+
+	measure 'Revenue Peak Hour' =
+			VAR T = ADDCOLUMNS ( VALUES ( fact_sales[Hour] ), "@r", [Revenue] )
+			RETURN MAXX ( TOPN ( 1, T, [@r] ), fact_sales[Hour] )
+		formatString: 0
+		displayFolder: 5 Pola Waktu
+		lineageTag: e9566f04-f7df-a052-fb03-9282035e0c27
+
+	measure 'Weekend Revenue Share' = DIVIDE ( CALCULATE ( [Revenue], dim_date[IsWeekend] = 1 ), [Revenue] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 5 Pola Waktu
+		lineageTag: 02ede336-1d30-8f84-5493-4b80d5650096
+
+	measure 'Revenue Ringkas' =
+			VAR V = [Revenue]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( V ),
+			        IF (
+			            ABS ( V ) >= 1000000000,
+			            "Rp " & FORMAT ( V / 1000000000, "#,0.0", "id-ID" ) & " M",
+			            IF (
+			                ABS ( V ) >= 1000000,
+			                "Rp " & FORMAT ( V / 1000000, "#,0.0", "id-ID" ) & " jt",
+			                "Rp " & FORMAT ( V, "#,0", "id-ID" )
+			            )
+			        )
+			    )
+		displayFolder: 1 Sales
+		lineageTag: e096413a-16f6-46b3-9f06-5e947366f630
+
+	measure 'Manufacturer Rank' = RANKX ( ALLSELECTED ( dim_product[Manufacturer] ), [Revenue Pabrik Dikenal],, DESC, Dense )
+		formatString: 0
+		displayFolder: 3 Kontribusi
+		lineageTag: 771dd1cc-8134-4bf9-8075-44928a63c555
+
+	measure 'Revenue Peak Hour Label' = FORMAT ( [Revenue Peak Hour], "00" ) & ":00"
+		displayFolder: 5 Pola Waktu
+		lineageTag: 0bda8d43-7b8e-4060-87af-281e1affc0d4
+
+	measure 'Units Sold Ringkas' =
+			VAR V = [Units Sold]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( V ),
+			        IF (
+			            ABS ( V ) >= 1000000,
+			            FORMAT ( V / 1000000, "#,0.0", "id-ID" ) & " jt",
+			            FORMAT ( V, "#,0", "id-ID" )
+			        )
+			    )
+		displayFolder: 1 Sales
+		lineageTag: af728fa1-2c74-40de-bcaf-8ef5315340e7
+
+	column Col
+		dataType: string
+		isHidden
+		lineageTag: 550bd95e-fba7-96e2-e26a-b69844d9e6e2
+		summarizeBy: none
+		sourceColumn: Col
+
+		annotation SummarizationSetBy = User
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+				  Source = #table(type table [Col = text], {})
+				in
+				  Source
+
+	annotation PBI_ResultType = Table
+

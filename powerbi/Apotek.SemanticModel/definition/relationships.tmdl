@@ -1,0 +1,16 @@
+relationship c6e8516a-3342-f0ba-55a2-1eaaefcabd55
+	fromColumn: fact_sales.Date
+	toColumn: dim_date.Date
+
+relationship 978d2136-2cd1-444d-d8f8-f397b4408527
+	fromColumn: fact_stock.Date
+	toColumn: dim_date.Date
+
+relationship 18e769dc-ca3d-3521-0bcd-42d1dad59fe1
+	fromColumn: fact_sales.DrugCode
+	toColumn: dim_product.DrugCode
+
+relationship da8c20d5-27b1-3169-368d-34f526142e0d
+	fromColumn: fact_stock.DrugCode
+	toColumn: dim_product.DrugCode
+

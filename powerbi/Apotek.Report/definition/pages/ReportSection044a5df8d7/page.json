@@ -1,0 +1,46 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "ReportSection044a5df8d7",
+  "displayName": "Stok & Pengadaan",
+  "displayOption": "FitToPage",
+  "height": 720,
+  "width": 1280,
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#F1F5F9'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "visualInteractions": [
+    {
+      "source": "b2c45d31664bc8fbe",
+      "target": "42ea5447505c07898",
+      "type": "NoFilter"
+    },
+    {
+      "source": "efda5d63f88069fde",
+      "target": "42ea5447505c07898",
+      "type": "NoFilter"
+    }
+  ]
+}

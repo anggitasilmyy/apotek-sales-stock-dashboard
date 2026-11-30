@@ -1,0 +1,5 @@
+expression BasePath = "C:\path\to\apotek-sales-stock-dashboard\data\sample" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 6edb6742-a69b-12bb-2bc4-26939049f2b6
+
+	annotation PBI_ResultType = Text
+

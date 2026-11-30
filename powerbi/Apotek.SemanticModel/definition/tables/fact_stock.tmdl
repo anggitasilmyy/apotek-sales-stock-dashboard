@@ -1,0 +1,116 @@
+table fact_stock
+	lineageTag: 26371787-4bf5-30c0-e837-6e44e28e2d1d
+
+	column Date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 92df6568-d3d7-5849-0906-2b21ba4841b4
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Hour
+		dataType: int64
+		formatString: 0
+		lineageTag: a3867fcc-854e-ba06-efea-994f509fae70
+		summarizeBy: none
+		sourceColumn: Hour
+
+		annotation SummarizationSetBy = User
+
+	column DocumentNumber
+		dataType: string
+		lineageTag: e2a6bd6c-aba0-e742-882f-6d4fb1ba3ccb
+		summarizeBy: none
+		sourceColumn: DocumentNumber
+
+		annotation SummarizationSetBy = User
+
+	column TransactionGroup
+		dataType: string
+		lineageTag: 5398802a-2dc1-e4ad-7ed9-caff6b808c3c
+		summarizeBy: none
+		sourceColumn: TransactionGroup
+
+		annotation SummarizationSetBy = User
+
+	column SupplierName
+		dataType: string
+		lineageTag: e601e970-32e4-13d2-2884-2257c94515e6
+		summarizeBy: none
+		sourceColumn: SupplierName
+
+		annotation SummarizationSetBy = User
+
+	column DrugCode
+		dataType: string
+		isHidden
+		lineageTag: fee8e78a-b45d-cd38-697d-5d09253f4161
+		summarizeBy: none
+		sourceColumn: DrugCode
+
+		annotation SummarizationSetBy = User
+
+	column StockIn
+		dataType: int64
+		formatString: #,0
+		lineageTag: 619a0876-d127-5740-a8c4-dda1ee44afd9
+		summarizeBy: none
+		sourceColumn: StockIn
+
+		annotation SummarizationSetBy = User
+
+	column StockOut
+		dataType: int64
+		formatString: #,0
+		lineageTag: 822a0875-d545-2a15-222c-6b8ce92ebeff
+		summarizeBy: none
+		sourceColumn: StockOut
+
+		annotation SummarizationSetBy = User
+
+	column RemainingStock
+		dataType: int64
+		formatString: #,0
+		lineageTag: 81504e5f-4aa1-ef1f-c090-4c6092f3c250
+		summarizeBy: none
+		sourceColumn: RemainingStock
+
+		annotation SummarizationSetBy = User
+
+	column Unit
+		dataType: string
+		lineageTag: f813029a-59bc-c569-3f65-d6ef72339918
+		summarizeBy: none
+		sourceColumn: Unit
+
+		annotation SummarizationSetBy = User
+
+	column RowId
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: a8473716-2d9e-5024-04f2-3aa57497ff75
+		summarizeBy: none
+		sourceColumn: RowId
+
+		annotation SummarizationSetBy = User
+
+	partition fact_stock = m
+		mode: import
+		source =
+				let
+				  Base = if Text.EndsWith(BasePath, "\") then BasePath else BasePath & "\",
+				  Source = Csv.Document(File.Contents(Base & "fact_stock.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				  Hdr = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				  Typed = Table.TransformColumnTypes(Hdr, {{"Date", type date}, {"Hour", Int64.Type}, {"DocumentNumber", type text}, {"TransactionGroup", type text}, {"SupplierName", type text}, {"DrugCode", type text}, {"StockIn", Int64.Type}, {"StockOut", Int64.Type}, {"RemainingStock", Int64.Type}, {"Unit", type text}}, "en-US"),
+				  NoTest = Table.SelectRows(Typed, each [TransactionGroup] <> "Test Entry"),
+				  WithId = Table.AddIndexColumn(NoTest, "RowId", 1, 1, Int64.Type)
+				in
+				  WithId
+
+	annotation PBI_ResultType = Table
+

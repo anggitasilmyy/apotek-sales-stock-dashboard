@@ -1,0 +1,148 @@
+table fact_sales
+	lineageTag: c7c1a81b-a85f-1f70-0c4b-c5b73c661b0c
+
+	column Date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 92df6568-d3d7-5849-0906-2b21ba4841b4
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Hour
+		dataType: int64
+		formatString: 0
+		lineageTag: a3867fcc-854e-ba06-efea-994f509fae70
+		summarizeBy: none
+		sourceColumn: Hour
+
+		annotation SummarizationSetBy = User
+
+	column InvoiceNumber
+		dataType: string
+		lineageTag: d62bd6d9-029d-b769-298d-5938bf767d9d
+		summarizeBy: none
+		sourceColumn: InvoiceNumber
+
+		annotation SummarizationSetBy = User
+
+	column ShiftPeriod
+		dataType: string
+		lineageTag: f89db1f9-195a-2453-6794-262aa214f1a7
+		summarizeBy: none
+		sourceColumn: ShiftPeriod
+
+		annotation SummarizationSetBy = User
+
+	column CashierID
+		dataType: string
+		lineageTag: c4c892cf-fd6d-b8ed-ad67-b869934fdc51
+		summarizeBy: none
+		sourceColumn: CashierID
+
+		annotation SummarizationSetBy = User
+
+	column DrugCode
+		dataType: string
+		isHidden
+		lineageTag: fee8e78a-b45d-cd38-697d-5d09253f4161
+		summarizeBy: none
+		sourceColumn: DrugCode
+
+		annotation SummarizationSetBy = User
+
+	column Quantity
+		dataType: double
+		formatString: #,0.##
+		lineageTag: 16005aee-c0e2-bc18-5bd5-819a8fca5065
+		summarizeBy: none
+		sourceColumn: Quantity
+
+		annotation SummarizationSetBy = User
+
+	column Unit
+		dataType: string
+		lineageTag: f813029a-59bc-c569-3f65-d6ef72339918
+		summarizeBy: none
+		sourceColumn: Unit
+
+		annotation SummarizationSetBy = User
+
+	column PriceTier
+		dataType: int64
+		formatString: 0
+		lineageTag: ba4ec4c1-3a12-a4c9-7c60-24dee97975f7
+		summarizeBy: none
+		sourceColumn: PriceTier
+
+		annotation SummarizationSetBy = User
+
+	column UnitPrice
+		dataType: int64
+		formatString: #,0
+		lineageTag: 025bdb96-8384-5d48-8cbb-0d44ee1e049f
+		summarizeBy: none
+		sourceColumn: UnitPrice
+
+		annotation SummarizationSetBy = User
+
+	column DiscountAmount
+		dataType: int64
+		formatString: #,0
+		lineageTag: 41155ca2-83c4-d0a0-501a-2d3900979b41
+		summarizeBy: none
+		sourceColumn: DiscountAmount
+
+		annotation SummarizationSetBy = User
+
+	column ServiceFee
+		dataType: int64
+		formatString: #,0
+		lineageTag: 9c1d7204-30f3-6c64-7f72-d32dd39d4284
+		summarizeBy: none
+		sourceColumn: ServiceFee
+
+		annotation SummarizationSetBy = User
+
+	column PackagingFee
+		dataType: int64
+		formatString: #,0
+		lineageTag: 9ca439b7-f9ea-2c41-52cc-eb9873719910
+		summarizeBy: none
+		sourceColumn: PackagingFee
+
+		annotation SummarizationSetBy = User
+
+	column PaymentType
+		dataType: string
+		lineageTag: 4e387d43-8d17-64f1-ae16-56fcddf0ce8d
+		summarizeBy: none
+		sourceColumn: PaymentType
+
+		annotation SummarizationSetBy = User
+
+	column TotalPrice
+		dataType: int64
+		formatString: #,0
+		lineageTag: d10e726f-7100-fc3e-0a1f-b13b1f90b29b
+		summarizeBy: none
+		sourceColumn: TotalPrice
+
+		annotation SummarizationSetBy = User
+
+	partition fact_sales = m
+		mode: import
+		source =
+				let
+				  Base = if Text.EndsWith(BasePath, "\") then BasePath else BasePath & "\",
+				  Source = Csv.Document(File.Contents(Base & "fact_sales.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				  Hdr = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				  Typed = Table.TransformColumnTypes(Hdr, {{"Date", type date}, {"Hour", Int64.Type}, {"InvoiceNumber", type text}, {"ShiftPeriod", type text}, {"CashierID", type text}, {"DrugCode", type text}, {"Quantity", type number}, {"Unit", type text}, {"PriceTier", Int64.Type}, {"UnitPrice", Int64.Type}, {"DiscountAmount", Int64.Type}, {"ServiceFee", Int64.Type}, {"PackagingFee", Int64.Type}, {"PaymentType", type text}, {"TotalPrice", Int64.Type}}, "en-US")
+				in
+				  Typed
+
+	annotation PBI_ResultType = Table
+

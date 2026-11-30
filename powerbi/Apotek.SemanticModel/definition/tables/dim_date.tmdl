@@ -1,0 +1,110 @@
+table dim_date
+	lineageTag: 4d00d7d5-2066-b3e0-7eef-e0928631cfbf
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: yyyy-mm-dd
+		lineageTag: 92df6568-d3d7-5849-0906-2b21ba4841b4
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: 8bf876ff-1d85-e957-1499-08feeea880dd
+		summarizeBy: none
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = User
+
+	column MonthNum
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 109102f9-f46c-1f8a-1208-efde4edf6a86
+		summarizeBy: none
+		sourceColumn: MonthNum
+
+		annotation SummarizationSetBy = User
+
+	column Month
+		dataType: string
+		lineageTag: 6bdaf18c-66fc-ff9c-a102-b75fe500699b
+		summarizeBy: none
+		sourceColumn: Month
+		sortByColumn: MonthNum
+
+		annotation SummarizationSetBy = User
+
+	column YearMonth
+		dataType: string
+		lineageTag: bca3f865-afdb-ed26-5ebb-3ef65276d90b
+		summarizeBy: none
+		sourceColumn: YearMonth
+
+		annotation SummarizationSetBy = User
+
+	column Quarter
+		dataType: string
+		lineageTag: 2d71b993-4bae-9ef1-765d-8424bdd2f301
+		summarizeBy: none
+		sourceColumn: Quarter
+
+		annotation SummarizationSetBy = User
+
+	column DayOfWeekNum
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: c08039fa-73b3-87fe-d0f5-98c2131f246e
+		summarizeBy: none
+		sourceColumn: DayOfWeekNum
+
+		annotation SummarizationSetBy = User
+
+	column DayOfWeek
+		dataType: string
+		lineageTag: f6d81508-08a4-8138-73d1-4f4ffa7aecfa
+		summarizeBy: none
+		sourceColumn: DayOfWeek
+		sortByColumn: DayOfWeekNum
+
+		annotation SummarizationSetBy = User
+
+	column WeekNum
+		dataType: int64
+		formatString: 0
+		lineageTag: df3f07b5-e098-a7be-b16c-83b368157772
+		summarizeBy: none
+		sourceColumn: WeekNum
+
+		annotation SummarizationSetBy = User
+
+	column IsWeekend
+		dataType: int64
+		formatString: 0
+		lineageTag: d6a27b3e-9956-ea80-3dba-ba673abaae49
+		summarizeBy: none
+		sourceColumn: IsWeekend
+
+		annotation SummarizationSetBy = User
+
+	partition dim_date = m
+		mode: import
+		source =
+				let
+				  Base = if Text.EndsWith(BasePath, "\") then BasePath else BasePath & "\",
+				  Source = Csv.Document(File.Contents(Base & "dim_date.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				  Hdr = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				  Typed = Table.TransformColumnTypes(Hdr, {{"Date", type date}, {"Year", Int64.Type}, {"MonthNum", Int64.Type}, {"Month", type text}, {"YearMonth", type text}, {"Quarter", type text}, {"DayOfWeekNum", Int64.Type}, {"DayOfWeek", type text}, {"WeekNum", Int64.Type}, {"IsWeekend", Int64.Type}}, "en-US")
+				in
+				  Typed
+
+	annotation PBI_ResultType = Table
+

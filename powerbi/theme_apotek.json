@@ -1,0 +1,12 @@
+{
+  "name": "Apotek Hijau",
+  "dataColors": ["#0F766E","#14B8A6","#F59E0B","#2563EB","#E11D48","#7C3AED","#64748B","#84CC16"],
+  "background": "#FFFFFF", "foreground": "#1E293B", "tableAccent": "#0F766E",
+  "good": "#16A34A", "neutral": "#F59E0B", "bad": "#DC2626",
+  "textClasses": {
+    "title": {"fontFace": "Segoe UI Semibold", "fontSize": 14, "color": "#1E293B"},
+    "label": {"fontFace": "Segoe UI", "fontSize": 10, "color": "#475569"},
+    "callout": {"fontFace": "Segoe UI Semibold", "fontSize": 28, "color": "#0F766E"}
+  },
+  "visualStyles": {"*": {"*": {"border": [{"show": true, "color": {"solid": {"color": "#E2E8F0"}}, "radius": 8}]}}}
+}
