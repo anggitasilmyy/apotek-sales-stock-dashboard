@@ -3,7 +3,7 @@
 **An end-to-end Power BI project that turns three years of pharmacy transactions into sales and inventory insight.**
 349K invoices · Rp 12.6 bn revenue · 2,972 products sold · 2023–2025
 
-![Executive Overview on a laptop](images/mockups/laptop_executive_overview.png)
+![Stock & Procurement dashboard on a tablet](images/mockups/tablet_stock_procurement.png)
 
 ## Overview
 
@@ -84,7 +84,7 @@ apotek-sales-stock-dashboard/
 ├── scripts/
 │   ├── validate_data.py        recomputes headline numbers from the CSV files
 │   └── requirements.txt
-├── images/                     page screenshots and device mockups
+├── images/                     page screenshots and tablet mockup
 └── exports/Apotek_Dashboard.pdf
 ```
 

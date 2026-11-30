@@ -5,7 +5,7 @@
 
 [English version](README.md)
 
-![Executive Overview](images/mockups/laptop_executive_overview.png)
+![Dashboard Stok & Pengadaan di tablet](images/mockups/tablet_stock_procurement.png)
 
 ## Ringkasan
 
